@@ -1,0 +1,24 @@
+# Direct dependency inventory
+
+Read from installed package manifests. This inventory covers direct dependencies, not a complete transitive license or vulnerability audit.
+
+| Workspace | Dependency | Installed version | Declared license |
+| --- | --- | --- | --- |
+| . | typescript | 5.9.3 | Apache-2.0 |
+| . | @types/node | 20.19.43 | MIT |
+| apps/api | typescript | 5.9.3 | Apache-2.0 |
+| apps/api | @types/node | 20.19.43 | MIT |
+| apps/web | next | 16.5.2 | MIT |
+| apps/web | react | 19.3.1 | MIT |
+| apps/web | react-dom | 19.3.1 | MIT |
+| apps/web | @types/node | 20.19.43 | MIT |
+| apps/web | @types/react | 19.3.4 | MIT |
+| apps/web | @types/react-dom | 19.3.0 | MIT |
+| apps/web | babel-plugin-react-compiler | 1.0.0 | MIT |
+| apps/web | eslint | 10.17.0 | MIT |
+| apps/web | tailwindcss | 4.3.5 | MIT |
+| apps/web | typescript | 5.9.3 | Apache-2.0 |
+| apps/web | @next/eslint-plugin-next | 16.5.2 | MIT |
+| apps/web | typescript-eslint | 8.76.0 | MIT |
+| apps/web | eslint-plugin-react-hooks | 7.1.1 | MIT |
+| apps/web | @tailwindcss/postcss | 4.3.5 | MIT |

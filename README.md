@@ -122,13 +122,11 @@ This endpoint reports process liveness only. It does not verify a database conne
 
 Pass environment variables through your shell when starting the backend. No database credentials or AI keys are required for the current scaffold.
 
-### Known development limitations
+### Development verification
 
-- Frontend production build verification is blocked in the recorded development environment by a Turbopack worker-port permission error.
-- Frontend lint tooling currently uses ESLint 9 to satisfy plugin peer dependencies; maintained-version compatibility remains unresolved.
-- Full browser and live HTTP smoke verification remains outstanding.
+The scaffold passes production builds, lint, strict type checks, and backend handler tests. Backend production and frontend production/development HTTP smoke checks also pass. The frontend uses webpack and Tailwind PostCSS to avoid the earlier Turbopack worker-port issue.
 
-See [blockers](project-management/BLOCKERS.md) for evidence and follow-up work.
+Browser interaction tests and broader lint coverage remain planned. See [tooling decisions](docs/development/tooling.md) and [dependency inventory](docs/development/dependencies.md) for current limits.
 
 ## Development
 
