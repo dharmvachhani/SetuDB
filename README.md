@@ -2,8 +2,13 @@
 
 **Your database. Your AI. Your rules.**
 
-An independent, self-hosted, open-source AI Database Gateway under development. The planned gateway exposes governed database access through MCP and REST, with optional cloud or local AI.
+An independent open-source AI Database Gateway under development. Not ready for production data.
 
-Implementation has not reached a runnable release. Do not use this repository for production data yet. See [progress](project-management/PROGRESS.md), [roadmap](project-management/ROADMAP.md), [architecture](docs/architecture/README.md) and the [full requirements](docs/PRODUCT_REQUIREMENTS.md).
+- `apps/api`: standalone Node.js/TypeScript backend. Currently exposes only `GET /api/health` (liveness).
+- `apps/web`: Next.js frontend only. Currently a development status page.
 
-Development uses Node.js LTS and pnpm. Regenerate task counts with `node scripts/progress.mjs`. No external telemetry, registration or cloud service will be required by the default installation. Intended license: Apache-2.0; the full license is added during initialization.
+Use Node.js 24 LTS and pnpm 11.14.0. Run `pnpm install`, then `pnpm dev` for both processes, or `pnpm --filter @setudb/api dev` / `pnpm --filter @setudb/web dev` separately. Backend defaults to 127.0.0.1:4000; frontend defaults to port 3000. Gateway features are not implemented.
+
+`pnpm build`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` run workspace checks. The initial backend tests use Node's test runner; the broader Vitest suite remains planned. `pnpm progress` regenerates task counts.
+
+See [architecture](docs/architecture/README.md), [stack decision](project-management/decisions/ADR-003.md), [progress](project-management/PROGRESS.md) and [requirements](docs/PRODUCT_REQUIREMENTS.md). Intended license: Apache-2.0; full license remains an initialization task.
