@@ -167,7 +167,7 @@ SetuDB's design calls for default-deny access, encrypted credentials, explicit a
 
 These controls are not implemented in the current scaffold. Automated checks alone will not establish production security; adversarial testing and documented limitations are required release gates.
 
-Never include credentials, customer records, tokens, or connection strings in public issues. Do not post exploit details publicly; a dedicated vulnerability reporting policy remains part of release preparation.
+Never include credentials, customer records, tokens, or connection strings in public issues. Do not post exploit details publicly; follow [SECURITY.md](SECURITY.md) for reporting guidance.
 
 ## Roadmap
 
@@ -193,7 +193,7 @@ Contributions to implementation, tests, documentation, and design are welcome.
 
 Use Conventional Commits and include the task ID when working on a tracked task. Never commit secrets, local databases, or downloaded models.
 
-Documentation improvements and reproducible development-setup reports are useful starting points. Dedicated contribution and security policies are still being prepared.
+Documentation improvements and reproducible development-setup reports are useful starting points. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## License
 
