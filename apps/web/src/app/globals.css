@@ -1,2 +1,7 @@
-@import "tailwindcss";
-:root { color-scheme: dark; background: #0b1120; color: #f1f5f9; font-family: Arial, Helvetica, sans-serif; }
+@import 'tailwindcss';
+:root {
+  color-scheme: dark;
+  background: #0b1120;
+  color: #f1f5f9;
+  font-family: Arial, Helvetica, sans-serif;
+}

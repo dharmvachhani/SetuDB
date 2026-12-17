@@ -1,0 +1,16 @@
+node_modules
+.next
+dist
+out
+coverage
+pnpm-lock.yaml
+apps/web/next-env.d.ts
+apps/web/AGENTS.md
+LICENSE
+docs/PRODUCT_REQUIREMENTS.md
+project-management/phases/**/REQUIREMENTS.md
+
+# Historical task records and requirements retain their original formatting.
+**/*.md
+!README.md
+!docs/development/*.md

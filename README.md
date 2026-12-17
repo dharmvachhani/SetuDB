@@ -28,15 +28,15 @@ The planned workflow is:
 4. Authorize an MCP client or create a scoped API key.
 5. Run queries through a shared policy and query-validation pipeline.
 
-| Planned capability | Purpose |
-| --- | --- |
-| Database adapters | Connect MySQL, PostgreSQL, and SQLite through a consistent interface. |
-| Schema Explorer and Context Studio | Describe tables, relationships, terminology, and business metrics. |
-| Privacy and governance | Apply default-deny policies, sensitive-field restrictions, and authorized result transformations. |
-| Governed SQL execution | Validate supported SQL, enforce access policies, and bound query resource usage. |
-| MCP and REST | Give authorized clients access to schema, context, and read-only queries. |
-| Bring your own AI | Use approved cloud providers, compatible endpoints, or optional local inference. |
-| Audit and readiness | Review access decisions and assess configuration without retaining raw query results by default. |
+| Planned capability                 | Purpose                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Database adapters                  | Connect MySQL, PostgreSQL, and SQLite through a consistent interface.                             |
+| Schema Explorer and Context Studio | Describe tables, relationships, terminology, and business metrics.                                |
+| Privacy and governance             | Apply default-deny policies, sensitive-field restrictions, and authorized result transformations. |
+| Governed SQL execution             | Validate supported SQL, enforce access policies, and bound query resource usage.                  |
+| MCP and REST                       | Give authorized clients access to schema, context, and read-only queries.                         |
+| Bring your own AI                  | Use approved cloud providers, compatible endpoints, or optional local inference.                  |
+| Audit and readiness                | Review access decisions and assess configuration without retaining raw query results by default.  |
 
 These are roadmap commitments, not currently available features. Detailed requirements and acceptance gates are tracked in the [master plan](project-management/MASTER_PLAN.md).
 
@@ -57,14 +57,14 @@ flowchart LR
 
 This diagram describes the target architecture. The backend owns authentication, database connections, persistence, governance, MCP, REST, OAuth, and AI orchestration. Next.js is used only for the frontend; backend services do not depend on Next.js.
 
-| Layer | Technology |
-| --- | --- |
-| Backend | Node.js, strict TypeScript; native HTTP entry point in the current scaffold |
-| Frontend | Next.js App Router, React, Tailwind CSS |
-| Workspace | pnpm |
-| Metadata storage — planned | Embedded SQLite with Drizzle ORM |
-| Protocol and validation — planned | Official TypeScript MCP SDK, Zod, dialect-aware SQL AST parsing |
-| Testing | Node.js test runner for initial backend tests; broader Vitest, Playwright, and Testcontainers coverage planned |
+| Layer                             | Technology                                                                  |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| Backend                           | Node.js, strict TypeScript; native HTTP entry point in the current scaffold |
+| Frontend                          | Next.js App Router, React, Tailwind CSS                                     |
+| Workspace                         | pnpm                                                                        |
+| Metadata storage — planned        | Embedded SQLite with Drizzle ORM                                            |
+| Protocol and validation — planned | Official TypeScript MCP SDK, Zod, dialect-aware SQL AST parsing             |
+| Testing                           | Vitest for backend tests; Playwright and Testcontainers coverage planned    |
 
 Read the [architecture guide](docs/architecture/README.md) and [backend/frontend separation decision](project-management/decisions/ADR-003.md).
 
@@ -87,9 +87,9 @@ pnpm install
 pnpm dev
 ```
 
-| Application | Default address |
-| --- | --- |
-| Frontend | http://localhost:3000 |
+| Application      | Default address                  |
+| ---------------- | -------------------------------- |
+| Frontend         | http://localhost:3000            |
 | Backend liveness | http://127.0.0.1:4000/api/health |
 
 Run either application independently:
@@ -108,17 +108,17 @@ curl http://127.0.0.1:4000/api/health
 Expected response:
 
 ```json
-{"status":"ok","service":"setudb-api"}
+{ "status": "ok", "service": "setudb-api" }
 ```
 
 This endpoint reports process liveness only. It does not verify a database connection or gateway readiness.
 
 ### Backend configuration
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `HOST` | `127.0.0.1` | Backend listening interface. |
-| `PORT` | `4000` | Backend port, from 1 through 65535. |
+| Variable | Default     | Description                         |
+| -------- | ----------- | ----------------------------------- |
+| `HOST`   | `127.0.0.1` | Backend listening interface.        |
+| `PORT`   | `4000`      | Backend port, from 1 through 65535. |
 
 Pass environment variables through your shell when starting the backend. No database credentials or AI keys are required for the current scaffold.
 
@@ -132,14 +132,14 @@ Browser interaction tests and broader lint coverage remain planned. See [tooling
 
 Run commands from the repository root:
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Start both applications in development mode. |
-| `pnpm build` | Build both applications. |
-| `pnpm lint` | Run frontend ESLint and backend compiler unused-code checks. |
-| `pnpm typecheck` | Check TypeScript in both applications. |
-| `pnpm test` | Run the current backend request-handler tests. |
-| `pnpm progress` | Recalculate project progress from task records. |
+| Command          | Purpose                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `pnpm dev`       | Start both applications in development mode.               |
+| `pnpm build`     | Build both applications.                                   |
+| `pnpm lint`      | Run ESLint in both apps, including backend promise checks. |
+| `pnpm typecheck` | Check TypeScript in both applications.                     |
+| `pnpm test`      | Run the current backend request-handler tests.             |
+| `pnpm progress`  | Recalculate project progress from task records.            |
 
 Build and run the backend independently:
 
@@ -147,6 +147,8 @@ Build and run the backend independently:
 pnpm --filter @setudb/api build
 pnpm --filter @setudb/api start
 ```
+
+Run `pnpm format` to format source and configuration, `pnpm format:check` to check formatting, or `pnpm check` for formatting, lint, type checks, and tests. Backend tests are included in strict type checking. Use `pnpm --filter @setudb/api test:watch` during development.
 
 ### Repository layout
 
