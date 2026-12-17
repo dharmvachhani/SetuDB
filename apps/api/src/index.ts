@@ -1,11 +1,22 @@
+import { createAuth, parseAuthEnvironment } from './modules/auth/service.ts';
+import { authHttp } from './modules/auth/http.ts';
 import { createServer } from 'node:http';
 import { openMetadataDatabase } from './db/index.ts';
 import { handleRequest } from './app.ts';
 import { parseEnvironment } from './config/env.ts';
 
 const config = parseEnvironment(process.env);
+const authConfig = parseAuthEnvironment(process.env);
 const metadata = openMetadataDatabase(config.databasePath);
-const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, handleRequest);
+const authHandler = authHttp(createAuth(metadata, authConfig), authConfig.origin);
+const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (req, res) => {
+  if (req.url?.startsWith('/api/auth/')) {
+    void authHandler(req, res).catch(() => {
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    });
+  } else handleRequest(req, res);
+});
 server.once('error', () => {
   metadata.close();
   process.stderr.write('HTTP server startup failed\n');

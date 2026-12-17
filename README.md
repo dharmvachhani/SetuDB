@@ -16,7 +16,7 @@ SetuDB is being built to connect your databases to AI clients through the Model 
 
 Self-host the gateway, choose your AI provider, and keep control of your data. The planned MCP and REST interfaces will work without an LLM API key or a local AI model.
 
-> **Development status:** SetuDB is in early development. The repository currently contains a standalone Node.js/TypeScript backend with SQLite metadata persistence and a liveness endpoint and a Next.js frontend development page. Database connections, authentication, governance, MCP, and AI features are not implemented yet. Do not connect production data. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
+> **Development status:** SetuDB is in early development. The repository currently contains a standalone Node.js/TypeScript backend with SQLite metadata persistence and a liveness endpoint and a Next.js frontend development page. Local owner bootstrap and backend sessions are available; database connections, governance, MCP, and AI features are not implemented yet. Do not connect production data. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
 
 ## What SetuDB is building
 
@@ -84,6 +84,7 @@ These instructions run the development scaffold, not a complete gateway installa
 git clone https://github.com/dharmvachhani/SetuDB.git
 cd SetuDB
 pnpm install
+# Configure apps/api/.env as described in docs/development/authentication.md first.
 pnpm dev
 ```
 
@@ -202,3 +203,5 @@ SetuDB is licensed under the [Apache License 2.0](LICENSE).
 Environment values are validated before backend startup. For optional `.env` loading, accepted values and secret-handling boundaries, see [environment configuration](docs/development/environment.md).
 
 Backend metadata is stored in SQLite. See [persistence and migrations](docs/development/persistence.md) for paths, in-memory mode and backup guidance. Database connection and governance features are still planned.
+
+Before starting the backend, configure its required auth secret and origin, then create the owner locally. See [owner bootstrap and sessions](docs/development/authentication.md).

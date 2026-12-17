@@ -17,3 +17,5 @@ Git excludes `.env*` except `.env.example`, `.envrc`, secrets directories and co
 No placeholder encryption/auth/provider keys are introduced. Those settings will be required and validated when their owning services are implemented.
 
 `DATABASE_PATH` defaults to `data/setudb.sqlite`. It accepts a local filesystem path or `:memory:`; empty strings, NUL bytes, surrounding whitespace and `file:` URIs are rejected. See [persistence](persistence.md).
+
+HTTP startup additionally requires AUTH_SECRET and AUTH_ORIGIN, validated separately before opening storage. See [authentication](authentication.md). BOOTSTRAP_TOKEN is consumed only by the local setup command, not returned in application config.
