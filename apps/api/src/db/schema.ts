@@ -5,3 +5,5 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+export * from './auth-schema.ts';
