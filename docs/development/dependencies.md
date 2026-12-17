@@ -26,3 +26,4 @@ Read from installed manifests; not a full transitive license or vulnerability au
 | apps/web  | typescript-eslint           | 8.76.0            | MIT              |
 | apps/web  | eslint-plugin-react-hooks   | 7.1.1             | MIT              |
 | apps/web  | @tailwindcss/postcss        | 4.3.5             | MIT              |
+| apps/api  | zod                         | 4.6.7             | MIT              |

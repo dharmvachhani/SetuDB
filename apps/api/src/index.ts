@@ -1,12 +1,10 @@
 import { createServer } from 'node:http';
 import { handleRequest } from './app.ts';
+import { parseEnvironment } from './config/env.ts';
 
-const port = Number(process.env.PORT ?? 4000);
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT must be an integer between 1 and 65535');
-}
+const config = parseEnvironment(process.env);
 const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, handleRequest);
-server.listen(port, process.env.HOST ?? '127.0.0.1');
+server.listen(config.port, config.host);
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, () => {
     server.close((error) => {

@@ -198,3 +198,5 @@ Documentation improvements and reproducible development-setup reports are useful
 ## License
 
 SetuDB is licensed under the [Apache License 2.0](LICENSE).
+
+Environment values are validated before backend startup. For optional `.env` loading, accepted values and secret-handling boundaries, see [environment configuration](docs/development/environment.md).

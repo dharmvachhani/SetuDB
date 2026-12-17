@@ -15,3 +15,10 @@ models/
 .DS_Store
 *.tsbuildinfo
 dist/
+# Local credentials and private key material (examples must contain no secrets).
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+.envrc
