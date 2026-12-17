@@ -2,6 +2,13 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 
 const schema = z.object({
+  DATABASE_PATH: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => !value.includes('\0') && value.trim() === value && !value.startsWith('file:'),
+    )
+    .default('data/setudb.sqlite'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z
     .string()
@@ -25,6 +32,7 @@ export function parseEnvironment(environment: NodeJS.ProcessEnv) {
   }
   return Object.freeze({
     mode: result.data.NODE_ENV,
+    databasePath: result.data.DATABASE_PATH,
     host: result.data.HOST,
     port: result.data.PORT,
   });

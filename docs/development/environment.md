@@ -1,6 +1,6 @@
 # Environment configuration
 
-Backend settings are parsed with Zod before creating the HTTP server. Only `NODE_ENV`, `HOST` and `PORT` enter the immutable configuration object. Invalid settings stop startup; errors name fields without including submitted values. Unrelated shell settings are ignored. This is a configuration boundary, not a general secret scanner.
+Backend settings are parsed with Zod before creating the HTTP server. Only `NODE_ENV`, `HOST`, `PORT` and `DATABASE_PATH` enter the immutable configuration object. Invalid settings stop startup; errors name fields without including submitted values. Unrelated shell settings are ignored. This is a configuration boundary, not a general secret scanner.
 
 | Variable | Default     | Accepted values                                 |
 | -------- | ----------- | ----------------------------------------------- |
@@ -15,3 +15,5 @@ The frontend currently has no application-specific environment settings. Do not 
 Git excludes `.env*` except `.env.example`, `.envrc`, secrets directories and common private-key files, alongside local databases and models. Ignore patterns do not protect already tracked files and cannot detect secrets pasted into source or examples. Example files must contain non-sensitive defaults only.
 
 No placeholder encryption/auth/provider keys are introduced. Those settings will be required and validated when their owning services are implemented.
+
+`DATABASE_PATH` defaults to `data/setudb.sqlite`. It accepts a local filesystem path or `:memory:`; empty strings, NUL bytes, surrounding whitespace and `file:` URIs are rejected. See [persistence](persistence.md).

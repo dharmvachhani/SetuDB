@@ -5,7 +5,12 @@ import { parseEnvironment } from '../src/config/env.ts';
 describe('backend environment', () => {
   it('defaults to loopback and excludes unrelated secrets', () => {
     const config = parseEnvironment({ DATABASE_PASSWORD: 'private-marker' });
-    expect(config).toEqual({ mode: 'development', host: '127.0.0.1', port: 4000 });
+    expect(config).toEqual({
+      mode: 'development',
+      databasePath: 'data/setudb.sqlite',
+      host: '127.0.0.1',
+      port: 4000,
+    });
     expect(Object.isFrozen(config)).toBe(true);
   });
   it.each(['1', '4000', '65535'])('accepts port %s', (port) => {
@@ -51,3 +56,12 @@ describe('backend environment', () => {
     expect(result.stderr).not.toContain('private-marker');
   });
 });
+
+it.each(['', 'file:metadata.db', ' data/db ', 'bad\0path'])(
+  'rejects invalid metadata path %j',
+  (value) => {
+    expect(() => parseEnvironment({ DATABASE_PATH: value })).toThrow(
+      'Invalid environment configuration: DATABASE_PATH',
+    );
+  },
+);

@@ -27,3 +27,6 @@ Read from installed manifests; not a full transitive license or vulnerability au
 | apps/web  | eslint-plugin-react-hooks   | 7.1.1             | MIT              |
 | apps/web  | @tailwindcss/postcss        | 4.3.5             | MIT              |
 | apps/api  | zod                         | 4.6.7             | MIT              |
+| apps/api  | drizzle-orm                 | 0.45.4            | Apache-2.0       |
+| apps/api  | better-sqlite3              | 13.2.0            | MIT              |
+| apps/api  | @types/better-sqlite3       | 9.6.0             | MIT              |
