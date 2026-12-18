@@ -52,8 +52,8 @@ describe('backend environment', () => {
     });
     expect(result.error).toBeUndefined();
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain('Invalid environment configuration: PORT');
-    expect(result.stderr).not.toContain('private-marker');
+    expect(result.stdout).toContain('startup_failed');
+    expect(result.stdout + result.stderr).not.toContain('private-marker');
   });
 });
 
