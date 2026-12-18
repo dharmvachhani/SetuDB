@@ -1,3 +1,4 @@
+import { workspaceHttp } from './modules/workspaces/http.ts';
 import { createAuth, parseAuthEnvironment } from './modules/auth/service.ts';
 import { authHttp } from './modules/auth/http.ts';
 import { createServer } from 'node:http';
@@ -8,9 +9,16 @@ import { parseEnvironment } from './config/env.ts';
 const config = parseEnvironment(process.env);
 const authConfig = parseAuthEnvironment(process.env);
 const metadata = openMetadataDatabase(config.databasePath);
-const authHandler = authHttp(createAuth(metadata, authConfig), authConfig.origin);
+const auth = createAuth(metadata, authConfig);
+const authHandler = authHttp(auth, authConfig.origin);
+const workspaceHandler = workspaceHttp(metadata, auth, authConfig.origin);
 const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (req, res) => {
-  if (req.url?.startsWith('/api/auth/')) {
+  if (req.url?.startsWith('/api/v1/workspaces')) {
+    void workspaceHandler(req, res).catch(() => {
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    });
+  } else if (req.url?.startsWith('/api/auth/')) {
     void authHandler(req, res).catch(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end();

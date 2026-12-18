@@ -8,7 +8,8 @@
     "outDir": "dist",
     "types": ["node"],
     "skipLibCheck": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true
   },
   "include": ["src/**/*.ts"]
 }
