@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm';
+import { readiness } from './lib/health.ts';
 import { createLogger, observeRequest } from './lib/logging.ts';
 import { workspaceHttp } from './modules/workspaces/http.ts';
 import { createAuth, parseAuthEnvironment } from './modules/auth/service.ts';
@@ -15,10 +17,16 @@ function start() {
   const auth = createAuth(metadata, authConfig);
   const authHandler = authHttp(auth, authConfig.origin);
   const workspaceHandler = workspaceHttp(metadata, auth, authConfig.origin);
+  let draining = false;
+  const ready = readiness(() => {
+    if (draining) throw new Error('draining');
+    metadata.db.get(sql`SELECT 1`);
+  });
   const server = createServer(
     { requestTimeout: 15_000, headersTimeout: 10_000 },
     observeRequest(logger, async (req, res) => {
-      if (req.url?.startsWith('/api/v1/workspaces')) await workspaceHandler(req, res);
+      if (req.url?.split('?')[0] === '/api/ready') ready(req, res);
+      else if (req.url?.startsWith('/api/v1/workspaces')) await workspaceHandler(req, res);
       else if (req.url?.startsWith('/api/auth/')) await authHandler(req, res);
       else handleRequest(req, res);
     }),
@@ -31,6 +39,7 @@ function start() {
   server.listen(config.port, config.host);
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     process.once(signal, () => {
+      draining = true;
       server.close((error) => {
         metadata.close();
         process.exitCode = error ? 1 : 0;

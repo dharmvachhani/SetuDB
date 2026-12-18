@@ -31,3 +31,5 @@ Read from installed manifests; not a full transitive license or vulnerability au
 | apps/api  | better-sqlite3              | 13.2.0            | MIT              |
 | apps/api  | @types/better-sqlite3       | 9.6.0             | MIT              |
 | apps/api  | better-auth                 | 1.7.30            | MIT              |
+| apps/api  | pino                        | 10.4.0            | MIT              |
+| apps/web  | @playwright/test            | 1.66.1            | Apache-2.0       |
