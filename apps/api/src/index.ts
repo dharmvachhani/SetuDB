@@ -1,3 +1,4 @@
+import { setupHttp } from './modules/auth/setup-http.ts';
 import { sql } from 'drizzle-orm';
 import { readiness } from './lib/health.ts';
 import { createLogger, observeRequest } from './lib/logging.ts';
@@ -14,6 +15,7 @@ function start() {
   const config = parseEnvironment(process.env);
   const authConfig = parseAuthEnvironment(process.env);
   const metadata = openMetadataDatabase(config.databasePath);
+  const setupHandler = setupHttp(metadata, authConfig.origin, process.env.BOOTSTRAP_TOKEN);
   const auth = createAuth(metadata, authConfig);
   const authHandler = authHttp(auth, authConfig.origin);
   const workspaceHandler = workspaceHttp(metadata, auth, authConfig.origin);
@@ -25,7 +27,8 @@ function start() {
   const server = createServer(
     { requestTimeout: 15_000, headersTimeout: 10_000 },
     observeRequest(logger, async (req, res) => {
-      if (req.url?.split('?')[0] === '/api/ready') ready(req, res);
+      if (req.url?.split('?')[0] === '/api/setup') await setupHandler(req, res);
+      else if (req.url?.split('?')[0] === '/api/ready') ready(req, res);
       else if (req.url?.startsWith('/api/v1/workspaces')) await workspaceHandler(req, res);
       else if (req.url?.startsWith('/api/auth/')) await authHandler(req, res);
       else handleRequest(req, res);

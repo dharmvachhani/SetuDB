@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 type View = 'Overview' | 'Workspaces' | 'Settings';
 type Workspace = { id: string; name: string; role: string };
-export default function GatewayShell() {
+export default function GatewayShell({ onSessionExpired }: { onSessionExpired: () => void }) {
   const [view, setView] = useState<View>('Overview');
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('Not checked');
@@ -35,7 +35,8 @@ export default function GatewayShell() {
         signal: AbortSignal.timeout(5000),
       });
       if (r.status === 401) {
-        setMessage('Sign in through the backend to view your workspaces.');
+        setMessage('Your session expired. Please sign in again.');
+        onSessionExpired();
         setWorkspaces([]);
         return;
       }
@@ -50,14 +51,39 @@ export default function GatewayShell() {
       )
         throw new Error();
       setWorkspaces(data);
-      setMessage(
-        data.length
-          ? ''
-          : 'No workspaces yet. The instance owner can create one through the workspace API.',
-      );
+      setMessage(data.length ? '' : 'No workspaces yet. Create your first workspace below.');
     } catch {
       setWorkspaces([]);
       setMessage('Could not load workspaces. Check the backend connection and try again.');
+    }
+  }
+  async function addWorkspace(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const name = new FormData(form).get('workspaceName');
+    setMessage('Creating…');
+    try {
+      const response = await fetch('/api/v1/workspaces', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      if (response.status === 401) {
+        onSessionExpired();
+        return;
+      }
+      if (!response.ok) {
+        setMessage(
+          response.status === 403
+            ? 'Only the instance owner can create a workspace.'
+            : 'Could not create workspace. Check the name and retry.',
+        );
+        return;
+      }
+      form.reset();
+      await loadWorkspaces();
+    } catch {
+      setMessage('Cannot reach the backend. Please retry.');
     }
   }
   function navigate(next: View) {
@@ -158,6 +184,11 @@ export default function GatewayShell() {
               <button onClick={() => void loadWorkspaces()} disabled={message === 'Loading…'}>
                 Refresh workspaces
               </button>
+              <form className="workspace-form" onSubmit={(event) => void addWorkspace(event)}>
+                <label htmlFor="workspaceName">Workspace name</label>
+                <input id="workspaceName" name="workspaceName" maxLength={100} required />
+                <button disabled={message === 'Creating…'}>Create workspace</button>
+              </form>
               <p role="status">{message}</p>
               <ul className="workspace-list">
                 {workspaces.map((w) => (

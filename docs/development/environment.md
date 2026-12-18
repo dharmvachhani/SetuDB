@@ -18,4 +18,4 @@ No placeholder encryption/auth/provider keys are introduced. Those settings will
 
 `DATABASE_PATH` defaults to `data/setudb.sqlite`. It accepts a local filesystem path or `:memory:`; empty strings, NUL bytes, surrounding whitespace and `file:` URIs are rejected. See [persistence](persistence.md).
 
-HTTP startup additionally requires AUTH_SECRET and AUTH_ORIGIN, validated separately before opening storage. See [authentication](authentication.md). BOOTSTRAP_TOKEN is consumed only by the local setup command, not returned in application config.
+HTTP startup additionally requires AUTH_SECRET and AUTH_ORIGIN, validated separately before opening storage. See [authentication](authentication.md). BOOTSTRAP_TOKEN authorizes the local command and optional first-run browser setup; it is never returned by the server. Remove it after owner creation.

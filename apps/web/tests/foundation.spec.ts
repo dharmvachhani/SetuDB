@@ -1,0 +1,38 @@
+import { test, expect } from '@playwright/test';
+test('real first-owner setup, login, workspace creation, logout and recovery', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Set up your gateway' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('setup.png'), fullPage: true });
+  await page.getByLabel('Setup token').fill('test-only-setup-token-'.repeat(4));
+  await page.getByLabel('Owner name').fill('Test owner');
+  await page.getByLabel('Email', { exact: true }).fill('owner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill('test-password-12345');
+  await page.getByRole('button', { name: 'Create owner', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to SetuDB' })).toBeVisible();
+  await page.getByLabel('Email', { exact: true }).fill('owner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill('test-password-12345');
+  await page.getByLabel('Password', { exact: true }).fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Sign-in failed');
+  await page.getByLabel('Password', { exact: true }).fill('test-password-12345');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Check connection' }).click();
+  await expect(page.getByRole('status')).toHaveText('Ready');
+  await page.getByRole('button', { name: 'Workspaces', exact: true }).click();
+  await page.getByLabel('Workspace name').fill('My workspace');
+  await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
+  await expect(page.getByText('My workspace', { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('workspace.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to SetuDB' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Sign in to SetuDB' })).toBeVisible();
+  const reclaim = await page.request.post('/api/setup', {
+    headers: { origin: 'http://127.0.0.1:4410' },
+    data: {},
+  });
+  expect(reclaim.status()).toBe(409);
+});

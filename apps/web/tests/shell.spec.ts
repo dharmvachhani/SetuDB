@@ -1,4 +1,15 @@
 import { test, expect } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/setup', (r) =>
+    r.fulfill({
+      contentType: 'application/json',
+      body: '{"initialized":true,"setupEnabled":false}',
+    }),
+  );
+  await page.route('**/api/auth/get-session', (r) =>
+    r.fulfill({ contentType: 'application/json', body: '{"user":{"id":"fixture"}}' }),
+  );
+});
 test('desktop navigation, readiness feedback and persisted theme', async ({ page }) => {
   await page.route('**/api/ready', (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ready"}' }),
@@ -25,11 +36,8 @@ test('mobile menu and unauthenticated workspaces', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.getByRole('button', { name: 'Workspaces', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Sign in');
-  await expect(page.getByRole('button', { name: 'Toggle navigation' })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+  await expect(page.getByRole('heading', { name: 'Sign in to SetuDB' })).toBeVisible();
+
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

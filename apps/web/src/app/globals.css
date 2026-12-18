@@ -304,3 +304,49 @@ footer {
     display: none;
   }
 }
+
+.access {
+  max-width: 580px;
+  padding-top: 80px;
+}
+.access form {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.access label {
+  font-size: 14px;
+}
+.access p,
+.setup-steps {
+  color: var(--muted);
+}
+input {
+  font: inherit;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  min-width: 0;
+  width: 100%;
+}
+.setup-steps {
+  padding-left: 20px;
+  line-height: 1.8;
+}
+.account-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.workspace-form {
+  display: grid;
+  gap: 10px;
+  max-width: 440px;
+  margin-top: 28px;
+}

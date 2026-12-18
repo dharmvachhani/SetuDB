@@ -16,7 +16,7 @@ SetuDB is being built to connect your databases to AI clients through the Model 
 
 Self-host the gateway, choose your AI provider, and keep control of your data. The planned MCP and REST interfaces will work without an LLM API key or a local AI model.
 
-> **Development status:** SetuDB is in early development. The repository currently contains a standalone Node.js/TypeScript backend with SQLite metadata persistence and a liveness endpoint and a responsive Next.js console. Local owner bootstrap and backend sessions are available; database connections, governance, MCP, and AI features are not implemented yet. Do not connect production data. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
+> **Development status:** SetuDB is in early development. The repository currently contains a standalone Node.js/TypeScript backend with SQLite metadata persistence and a liveness endpoint and a responsive Next.js console. Operator-authorized setup, browser sign-in, sessions and workspace management are available; database connections, governance, MCP, and AI features are not implemented yet. Do not connect production data. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
 
 ## What SetuDB is building
 
@@ -204,6 +204,6 @@ Environment values are validated before backend startup. For optional `.env` loa
 
 Backend metadata is stored in SQLite. See [persistence and migrations](docs/development/persistence.md) for paths, in-memory mode and backup guidance. Database connection and governance features are still planned.
 
-Before starting the backend, configure its required auth secret and origin, then create the owner locally. See [owner bootstrap and sessions](docs/development/authentication.md).
+Before starting the backend, configure its required auth secret and origin, then create the owner through the setup wizard or local CLI. See [owner bootstrap and sessions](docs/development/authentication.md).
 
 The console includes Overview, Workspaces and browser appearance settings. See [frontend and health](docs/development/frontend.md), [workspace authorization](docs/development/workspaces.md) and [safe logging](docs/development/logging.md).
