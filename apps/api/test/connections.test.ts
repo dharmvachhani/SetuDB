@@ -107,6 +107,11 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
     expect(() => service.scope('a', two).schema(c.id)).toThrow();
     const studio = api.context(c.id);
     const empty = studio.read();
+    expect(() => studio.generate({ schemaId: remote.id, rules: '' })).toThrow();
+    expect(
+      studio.generate({ schemaId: empty.schemaId, rules: '' })['Table descriptions'],
+    ).toContain('events');
+    expect(studio.read().version).toBe(0);
     const editContext = {
       expectedVersion: 0,
       schemaId: empty.schemaId,

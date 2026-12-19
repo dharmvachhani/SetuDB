@@ -12,23 +12,33 @@ export default function ContextStudio({ base, expired }: { base: string; expired
   const [version, set] = useState<Version | null>(null);
   const [notice, say] = useState('');
   const [busy, wait] = useState(false);
-  async function request(path = '', status?: 'draft' | 'approved') {
+  async function request(path = '', status?: 'draft' | 'approved' | 'generate') {
     wait(true);
     try {
-      const response = await fetch(base + '/context' + path, {
-        method: status ? 'POST' : 'GET',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body:
-          status && version
-            ? JSON.stringify({
-                expectedVersion: version.latestVersion,
-                schemaId: version.schemaId,
-                status,
-                document: version.document,
-              })
-            : undefined,
-      });
+      const response = await fetch(
+        base + (status === 'generate' ? '/generate' : '/context' + path),
+        {
+          method: status ? 'POST' : 'GET',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body:
+            status && version
+              ? JSON.stringify(
+                  status === 'generate'
+                    ? {
+                        schemaId: version.schemaId,
+                        rules: version.document['Data exclusion rules'],
+                      }
+                    : {
+                        expectedVersion: version.latestVersion,
+                        schemaId: version.schemaId,
+                        status,
+                        document: version.document,
+                      },
+                )
+              : undefined,
+        },
+      );
       if (response.status === 401) {
         expired();
         return;
@@ -37,9 +47,17 @@ export default function ContextStudio({ base, expired }: { base: string; expired
         throw new Error(
           response.status === 409
             ? 'Context changed. Reload the latest version and review it.'
-            : 'Context request failed. Check access and field lengths.',
+            : status === 'generate'
+              ? 'Generation failed. Check exclusion syntax or narrow the catalog.'
+              : 'Context request failed. Check access and field lengths.',
         );
-      set(await response.json());
+      const result = await response.json();
+      if (status === 'generate' && version) {
+        set({ ...version, status: 'unsaved', document: { ...version.document, ...result } });
+        say('Review the generated descriptions and relationships before saving.');
+        return;
+      }
+      set(result);
       say(status ? 'Version saved.' : '');
     } catch (e) {
       say(e instanceof Error ? e.message : 'Context request failed.');
@@ -71,11 +89,23 @@ export default function ContextStudio({ base, expired }: { base: string; expired
               value={version.document[key]}
               maxLength={16000}
               onChange={(e) =>
-                set({ ...version, document: { ...version.document, [key]: e.target.value } })
+                set({
+                  ...version,
+                  status: 'unsaved',
+                  document: { ...version.document, [key]: e.target.value },
+                })
               }
             />
           </label>
         ))}
+        <p>
+          Generate table descriptions, column descriptions and relationships from the current
+          schema. To exclude a table or column, enter one JSON path per line in Data exclusion
+          rules, such as <code>["main","events","owner"]</code>.
+        </p>
+        <button onClick={() => void request('', 'generate')}>
+          Generate descriptions and relationships
+        </button>
         <button onClick={() => void request('', 'draft')}>Save draft</button>
         <button onClick={() => void request('', 'approved')}>Approve version</button>
         {version.version > 1 && (

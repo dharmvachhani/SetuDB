@@ -1,3 +1,4 @@
+import { generate } from './generate.ts';
 import { z } from 'zod';
 import { and, desc, eq } from 'drizzle-orm';
 import { versions } from '../../db/connection-schema.ts';
@@ -86,5 +87,12 @@ export function studio(
       { behavior: 'immediate' },
     );
   }
-  return { read, save };
+  function generatePreview(input: unknown) {
+    const { schemaId, rules } = z
+      .strictObject({ schemaId: z.uuid(), rules: z.string().max(16000) })
+      .parse(input);
+    if (schemaId !== current.schemaId) throw new ContextConflict();
+    return generate(current, rules);
+  }
+  return { read, save, generatePreview };
 }

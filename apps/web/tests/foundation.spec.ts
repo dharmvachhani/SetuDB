@@ -43,6 +43,10 @@ test('real first-owner setup, login, workspace creation, logout and recovery', a
   await page.getByText('main.events', { exact: true }).first().click();
   await expect(page.getByRole('cell', { name: 'INTEGER', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Open Context Studio' }).click();
+  await page.getByRole('button', { name: 'Generate descriptions and relationships' }).click();
+  await expect(page.getByRole('textbox', { name: 'Column descriptions', exact: true })).toHaveValue(
+    /events.*id/,
+  );
   await page.getByLabel('Business description', { exact: true }).fill('Operations reporting');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Version 1 · draft')).toBeVisible();

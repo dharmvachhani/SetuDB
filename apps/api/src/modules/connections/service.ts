@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { sensitiveName } from './generate.ts';
 import { studio } from './context.ts';
 import { connections as table, versions } from '../../db/connection-schema.ts';
 import type { openMetadataDatabase } from '../../db/index.ts';
@@ -65,6 +66,7 @@ export function manager(
           return {
             read: (version?: number) => ownerStudio().read(version),
             save: (input: unknown) => ownerStudio().save(input),
+            generate: (input: unknown) => ownerStudio().generatePreview(input),
           };
         },
         schema(id: string) {
@@ -77,7 +79,7 @@ export function manager(
             syncedAt: row.syncedAt,
             columns: value.columns.map((col) => ({
               ...col,
-              sensitiveHint: /email|phone|password|secret|token|ssn/i.test(String(col.column_name)),
+              sensitiveHint: sensitiveName(col.column_name),
             })),
           };
         },

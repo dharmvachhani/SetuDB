@@ -15,7 +15,7 @@ export async function connectionHttp(
     res.end(JSON.stringify(data));
   };
   const match =
-    /^\/api\/v1\/workspaces\/([a-f0-9-]{36})\/connections(?:\/([a-f0-9-]{36})(?:\/(test|sync|schema|context(?:\/[1-9][0-9]{0,8})?))?)?$/.exec(
+    /^\/api\/v1\/workspaces\/([a-f0-9-]{36})\/connections(?:\/([a-f0-9-]{36})(?:\/(test|sync|schema|generate|context(?:\/[1-9][0-9]{0,8})?))?)?$/.exec(
       req.url ?? '',
     );
   if (!match) return send(404, { error: 'not_found' });
@@ -33,7 +33,8 @@ export async function connectionHttp(
     if (id && action === 'schema' && req.method === 'GET') return send(200, api.schema(id));
     if (id && (action === 'test' || action === 'sync') && req.method === 'POST')
       return send(200, await api.run(id, action === 'test' ? 'test' : 'sync'));
-    const contextWrite = id && action === 'context' && req.method === 'POST';
+    const contextWrite =
+      id && (action === 'context' || action === 'generate') && req.method === 'POST';
     if (action && !contextWrite) return send(405, { error: 'invalid_method' });
     if (id && req.method === 'DELETE') {
       api.remove(id);
@@ -55,6 +56,7 @@ export async function connectionHttp(
         chunks.push(bytes);
       }
       const body: unknown = JSON.parse(Buffer.concat(chunks).toString());
+      if (contextWrite && action === 'generate') return send(200, api.context(id).generate(body));
       if (contextWrite) return send(201, api.context(id).save(body));
       return send(
         id ? 200 : 201,
