@@ -16,7 +16,7 @@ SetuDB is being built to connect your databases to AI clients through the Model 
 
 Self-host the gateway, choose your AI provider, and keep control of your data. The planned MCP and REST interfaces will work without an LLM API key or a local AI model.
 
-> **Development status:** SetuDB is in early development. The repository currently contains a standalone Node.js/TypeScript backend with SQLite metadata persistence and a liveness endpoint and a responsive Next.js console. Operator-authorized setup, browser sign-in, sessions and workspace management are available; database connections, governance, MCP, and AI features are not implemented yet. Do not connect production data. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
+> **Development status** — The standalone Node.js/TypeScript API and Next.js console support owner setup, sign-in, workspaces and [database connection management](docs/development/connections.md) for MySQL, PostgreSQL and SQLite. Governance, MCP and AI features are planned. Use disposable data only. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
 
 ## What SetuDB is building
 
@@ -28,9 +28,9 @@ The planned workflow is:
 4. Authorize an MCP client or create a scoped API key.
 5. Run queries through a shared policy and query-validation pipeline.
 
-| Planned capability                 | Purpose                                                                                           |
+| Capability                         | Purpose                                                                                           |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Database adapters                  | Connect MySQL, PostgreSQL, and SQLite through a consistent interface.                             |
+| Database adapters (available)      | Connect MySQL, PostgreSQL, and SQLite through a consistent interface.                             |
 | Schema Explorer and Context Studio | Describe tables, relationships, terminology, and business metrics.                                |
 | Privacy and governance             | Apply default-deny policies, sensitive-field restrictions, and authorized result transformations. |
 | Governed SQL execution             | Validate supported SQL, enforce access policies, and bound query resource usage.                  |
@@ -64,7 +64,7 @@ This diagram describes the target architecture. The backend owns authentication,
 | Workspace                         | pnpm                                                                        |
 | Metadata storage                  | Embedded SQLite with Drizzle ORM                                            |
 | Protocol and validation — planned | Official TypeScript MCP SDK, Zod, dialect-aware SQL AST parsing             |
-| Testing                           | Vitest for backend tests; Playwright and Testcontainers coverage planned    |
+| Testing                           | Vitest, Playwright Chromium and Testcontainers                              |
 
 Read the [architecture guide](docs/architecture/README.md) and [backend/frontend separation decision](project-management/decisions/ADR-003.md).
 
@@ -121,13 +121,13 @@ This endpoint reports process liveness only. It does not verify a database conne
 | `HOST`   | `127.0.0.1` | Backend listening interface.        |
 | `PORT`   | `4000`      | Backend port, from 1 through 65535. |
 
-Pass environment variables through your shell when starting the backend. No database credentials or AI keys are required for the current scaffold.
+For database connections, configure a persistent API encryption key and approved destinations using the [connection guide](docs/development/connections.md).
 
 ### Development verification
 
-The scaffold passes production builds, lint, strict type checks, and backend handler tests. Backend production and frontend production/development HTTP smoke checks also pass. The frontend uses webpack and Tailwind PostCSS to avoid the earlier Turbopack worker-port issue.
+Run `SETU_INTEGRATION=1 pnpm test` with Docker to include MySQL and PostgreSQL. Run `pnpm --filter @setudb/web test:e2e` with Playwright Chromium for the browser workflow.
 
-Browser interaction tests and broader lint coverage remain planned. See [tooling decisions](docs/development/tooling.md) and [dependency inventory](docs/development/dependencies.md) for current limits.
+See [tooling decisions](docs/development/tooling.md) and the [dependency inventory](docs/development/dependencies.md).
 
 ## Development
 
@@ -202,7 +202,7 @@ SetuDB is licensed under the [Apache License 2.0](LICENSE).
 
 Environment values are validated before backend startup. For optional `.env` loading, accepted values and secret-handling boundaries, see [environment configuration](docs/development/environment.md).
 
-Backend metadata is stored in SQLite. See [persistence and migrations](docs/development/persistence.md) for paths, in-memory mode and backup guidance. Database connection and governance features are still planned.
+Backend metadata is stored in SQLite. See [persistence and migrations](docs/development/persistence.md) for paths, in-memory mode and backup guidance. Back up the connection encryption key separately.
 
 Before starting the backend, configure its required auth secret and origin, then create the owner through the setup wizard or local CLI. See [owner bootstrap and sessions](docs/development/authentication.md).
 

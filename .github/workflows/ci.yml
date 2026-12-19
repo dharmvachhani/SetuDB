@@ -24,6 +24,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+        env:
+          SETU_INTEGRATION: '1'
       - run: pnpm build
       - run: pnpm --filter @setudb/web exec playwright install --with-deps chromium
       - run: pnpm --filter @setudb/web test:e2e
