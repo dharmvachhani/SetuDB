@@ -31,7 +31,7 @@ export const sqlite: Adapter = {
           ),
           tables: read("SELECT 'main' AS namespace,s.name AS table_name,s.type AS kind" + tables),
           columns: read(
-            `SELECT 'main' AS namespace,s.name AS table_name,p.name AS column_name,p.type AS data_type,p."notnull" AS required,p.pk AS pk FROM main.sqlite_schema s JOIN pragma_table_xinfo(s.name) p WHERE s.type IN ('table','view') AND s.name NOT GLOB 'sqlite_*'`,
+            `SELECT 'main' AS namespace,s.name AS table_name,p.name AS column_name,p.type AS data_type,(p."notnull" OR (p.pk AND upper(p.type)='INTEGER' AND NOT EXISTS (SELECT 1 FROM pragma_index_list(s.name) i WHERE i.origin='pk'))) AS required,p.pk AS pk FROM main.sqlite_schema s JOIN pragma_table_xinfo(s.name) p WHERE s.type IN ('table','view') AND s.name NOT GLOB 'sqlite_*'`,
           ),
           relationships: read(
             `SELECT 'main' AS namespace,'main' AS target_namespace,p.id AS constraint_id,p.seq AS position,s.name AS table_name,p."from" AS column_name,p."table" AS target_table,p."to" AS target_column FROM main.sqlite_schema s JOIN pragma_foreign_key_list(s.name) p WHERE s.type='table' AND s.name NOT GLOB 'sqlite_*'`,

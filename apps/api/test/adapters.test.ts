@@ -73,10 +73,14 @@ it.runIf(process.env.SETU_INTEGRATION === '1').each(['mysql', 'postgres'] as con
       };
       const setup =
         'CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, parent_id INTEGER UNIQUE, FOREIGN KEY(parent_id) REFERENCES parent(id));';
+      const comments = isMysql
+        ? "ALTER TABLE parent COMMENT='Customer directory'; ALTER TABLE child MODIFY parent_id INTEGER COMMENT 'Owning parent';"
+        : "COMMENT ON TABLE parent IS 'Customer directory'; COMMENT ON COLUMN child.parent_id IS 'Owning parent';";
+      const ddl = setup + comments + ' CREATE VIEW parent_ids AS SELECT id FROM parent;';
       const result = await container.exec(
         isMysql
-          ? ['mysql', '-utester', '-p' + password, 'fixture', '-e', setup]
-          : ['psql', '-U', 'tester', '-d', 'fixture', '-c', setup],
+          ? ['mysql', '-utester', '-p' + password, 'fixture', '-e', ddl]
+          : ['psql', '-U', 'tester', '-d', 'fixture', '-c', ddl],
       );
       expect(result.exitCode).toBe(0);
       const opts = limits.parse({});
@@ -84,6 +88,17 @@ it.runIf(process.env.SETU_INTEGRATION === '1').each(['mysql', 'postgres'] as con
       const catalog = await pool.run('fixture', { operation: 'sync', target, limits: opts });
       expect(catalog?.tables.map((t) => t.table_name)).toContain('child');
       expect(catalog?.columns.map((t) => t.column_name)).toContain('parent_id');
+      expect(catalog?.tables).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ table_name: 'parent', comment: 'Customer directory' }),
+          expect.objectContaining({ table_name: 'parent_ids' }),
+        ]),
+      );
+      expect(catalog?.columns).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ column_name: 'parent_id', comment: 'Owning parent' }),
+        ]),
+      );
       expect(catalog?.relationships).toHaveLength(1);
       expect(catalog?.indexes).toEqual(
         expect.arrayContaining([

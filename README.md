@@ -16,7 +16,7 @@ SetuDB is being built to connect your databases to AI clients through the Model 
 
 Self-host the gateway, choose your AI provider, and keep control of your data. The planned MCP and REST interfaces will work without an LLM API key or a local AI model.
 
-> **Development status** — The standalone Node.js/TypeScript API and Next.js console support owner setup, sign-in, workspaces and [database connection management](docs/development/connections.md) for MySQL, PostgreSQL and SQLite. Governance, MCP and AI features are planned. Use disposable data only. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
+> **Development status** — The standalone Node.js/TypeScript API and Next.js console support owner setup, sign-in, workspaces and [database connection management](docs/development/connections.md) for MySQL, PostgreSQL and SQLite. The schema explorer shows catalog changes, and Context Studio lets workspace owners generate, edit and approve versioned business descriptions. Governance, MCP and AI features are planned. Use disposable data only. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
 
 ## What SetuDB is building
 
@@ -28,17 +28,17 @@ The planned workflow is:
 4. Authorize an MCP client or create a scoped API key.
 5. Run queries through a shared policy and query-validation pipeline.
 
-| Capability                         | Purpose                                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Database adapters (available)      | Connect MySQL, PostgreSQL, and SQLite through a consistent interface.                             |
-| Schema Explorer and Context Studio | Describe tables, relationships, terminology, and business metrics.                                |
-| Privacy and governance             | Apply default-deny policies, sensitive-field restrictions, and authorized result transformations. |
-| Governed SQL execution             | Validate supported SQL, enforce access policies, and bound query resource usage.                  |
-| MCP and REST                       | Give authorized clients access to schema, context, and read-only queries.                         |
-| Bring your own AI                  | Use approved cloud providers, compatible endpoints, or optional local inference.                  |
-| Audit and readiness                | Review access decisions and assess configuration without retaining raw query results by default.  |
+| Capability                                     | Purpose                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Database adapters (available)                  | Connect MySQL, PostgreSQL, and SQLite through a consistent interface.                             |
+| Schema Explorer and Context Studio (available) | Describe tables, relationships, terminology, and business metrics.                                |
+| Privacy and governance                         | Apply default-deny policies, sensitive-field restrictions, and authorized result transformations. |
+| Governed SQL execution                         | Validate supported SQL, enforce access policies, and bound query resource usage.                  |
+| MCP and REST                                   | Give authorized clients access to schema, context, and read-only queries.                         |
+| Bring your own AI                              | Use approved cloud providers, compatible endpoints, or optional local inference.                  |
+| Audit and readiness                            | Review access decisions and assess configuration without retaining raw query results by default.  |
 
-These are roadmap commitments, not currently available features. Detailed requirements and acceptance gates are tracked in the [master plan](project-management/MASTER_PLAN.md).
+The remaining capabilities are planned. Detailed requirements and acceptance gates are tracked in the [master plan](project-management/MASTER_PLAN.md).
 
 ## Architecture
 

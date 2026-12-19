@@ -104,6 +104,11 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
         store.db.select().from(connections).get()!.catalog!,
       ) as import('../src/modules/connections/snapshot.ts').Snapshot;
     expect(api.schema(c.id).tables).toHaveLength(2);
+    expect(api.schema(c.id).columns).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ table_name: 'parent', column_name: 'id', required: 1 }),
+      ]),
+    );
     expect(() => service.scope('a', two).schema(c.id)).toThrow();
     const studio = api.context(c.id);
     const empty = studio.read();

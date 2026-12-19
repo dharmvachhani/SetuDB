@@ -13,6 +13,7 @@ type Catalog = {
 export default function Explorer({ base, expired }: { base: string; expired: () => void }) {
   const [schema, show] = useState<Catalog | null>(null);
   const [search, filter] = useState('');
+  const [expanded, expand] = useState<string | null>(null);
   const [notice, say] = useState('');
   async function load() {
     try {
@@ -53,52 +54,73 @@ export default function Explorer({ base, expired }: { base: string; expired: () 
       {!tables.length && <p>No matching tables.</p>}
       {tables.map((t) => {
         const belongs = (r: Row) => r.namespace === t.namespace && r.table_name === t.table_name;
-        const edges = schema.relationships.filter(belongs);
+        const key = JSON.stringify([t.namespace, t.table_name]);
+        const open = key === expanded;
+        const edges = open ? schema.relationships.filter(belongs) : [];
         return (
-          <details key={JSON.stringify([t.namespace, t.table_name])}>
-            <summary>
+          <details key={key} open={open}>
+            <summary
+              onClick={(e) => {
+                e.preventDefault();
+                expand(open ? null : key);
+              }}
+            >
               {t.namespace}.{t.table_name}
             </summary>
-            <p>
-              {t.kind} {t.comment && '· ' + t.comment}
-            </p>
-            <table>
-              <caption>Columns</caption>
-              <thead>
-                <tr>
-                  {['Name', 'Type', 'Nullable', 'Keys', 'Description', 'Sensitivity'].map((h) => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {schema.columns.filter(belongs).map((c) => (
-                  <tr key={String(c.column_name)}>
-                    <th scope="row">{c.column_name}</th>
-                    <td>{c.data_type}</td>
-                    <td>{c.is_nullable ?? (c.required ? 'No' : 'Yes')}</td>
-                    <td>
-                      {c.pk ? 'Primary ' : ''}
-                      {schema.indexes
-                        .filter((i) => belongs(i) && i.column_name === c.column_name)
-                        .map((i) => String(i.index_name) + (i.is_unique ? ' (unique)' : ''))
-                        .join(', ')}
-                    </td>
-                    <td>{c.comment || '—'}</td>
-                    <td>{c.sensitiveHint ? 'Potentially sensitive' : 'Unclassified'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {edges.length > 0 && (
-              <ul aria-label="Foreign key relationships">
-                {edges.map((r, i) => (
-                  <li key={i}>
-                    {t.table_name}.{r.column_name} → {r.target_namespace}.{r.target_table}.
-                    {r.target_column ?? '(primary key)'}
-                  </li>
-                ))}
-              </ul>
+            {open && (
+              <>
+                <p>
+                  {t.kind} {t.comment && '· ' + t.comment}
+                </p>
+                <table>
+                  <caption>Columns</caption>
+                  <thead>
+                    <tr>
+                      {['Name', 'Type', 'Nullable', 'Keys', 'Description', 'Sensitivity'].map(
+                        (h) => (
+                          <th key={h}>{h}</th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {schema.columns.filter(belongs).map((c) => (
+                      <tr key={String(c.column_name)}>
+                        <th scope="row">{c.column_name}</th>
+                        <td>{c.data_type}</td>
+                        <td>{c.is_nullable ?? (c.required ? 'No' : 'Yes')}</td>
+                        <td>
+                          {c.pk ? 'Primary ' : ''}
+                          {schema.indexes
+                            .filter((i) => belongs(i) && i.column_name === c.column_name)
+                            .map(
+                              (i) =>
+                                String(i.index_name) +
+                                (i.pk || i.index_name === 'PRIMARY'
+                                  ? ' (primary)'
+                                  : i.is_unique
+                                    ? ' (unique)'
+                                    : ''),
+                            )
+                            .join(', ')}
+                        </td>
+                        <td>{c.comment || '—'}</td>
+                        <td>{c.sensitiveHint ? 'Potentially sensitive' : 'Unclassified'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {edges.length > 0 && (
+                  <ul aria-label="Foreign key relationships">
+                    {edges.map((r, i) => (
+                      <li key={i}>
+                        {t.table_name}.{r.column_name} → {r.target_namespace}.{r.target_table}.
+                        {r.target_column ?? '(primary key)'}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             )}
           </details>
         );
