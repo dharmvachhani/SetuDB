@@ -350,3 +350,51 @@ input {
   max-width: 440px;
   margin-top: 28px;
 }
+.connections {
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+}
+.connections form {
+  max-width: 650px;
+  padding: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.connections legend {
+  font-size: 20px;
+  font-weight: 600;
+}
+.connections label {
+  display: block;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.connections select,
+main > label select {
+  display: block;
+  margin-top: 6px;
+  max-width: 100%;
+}
+.connections input:not([type='checkbox']) {
+  margin-top: 6px;
+  background: var(--bg);
+}
+.connections input[type='checkbox'] {
+  width: auto;
+}
+.connections .pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 0 16px;
+}
+.connections .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.connections p {
+  margin: 10px 0;
+  color: var(--muted);
+}

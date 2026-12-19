@@ -1,3 +1,5 @@
+import { connectionHttp } from '../connections/http.ts';
+import type { manager } from '../connections/service.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { createAuth } from '../auth/service.ts';
@@ -7,6 +9,7 @@ export function workspaceHttp(
   store: ReturnType<typeof openMetadataDatabase>,
   auth: ReturnType<typeof createAuth>,
   origin: string,
+  connections: ReturnType<typeof manager>,
 ) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader('Content-Type', 'application/json');
@@ -21,6 +24,8 @@ export function workspaceHttp(
       return;
     }
     const path = (req.url ?? '').split('?')[0];
+    if (path.includes('/connections'))
+      return connectionHttp(connections, session.user.id, origin, req, res);
     try {
       if (path === '/api/v1/workspaces' && req.method === 'GET') {
         send(200, listWorkspaces(store, session.user.id));

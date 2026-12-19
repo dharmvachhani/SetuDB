@@ -1,0 +1,33 @@
+# Database connections
+
+Use disposable databases during development. Only workspace owners and admins can manage connections. Give each database account read-only access to the minimum required objects.
+
+## Configure the API
+
+Generate a separate key with `openssl rand -hex 32` and set `CONNECTION_KEY` in the API environment. Keep this 64-character hex value stable across restarts and back it up separately from metadata. Losing it makes stored configurations and catalogs unreadable. There is no automatic rotation. A missing key disables connection management (HTTP 503). An invalid key format prevents startup.
+
+Approve only the destinations you intend to expose to **all workspace administrators on this instance**. Both lists start empty. Restart the API after changes.
+
+```dotenv
+CONNECTION_TARGETS=[{"engine":"postgres","host":"db.example.org","port":5432,"address":"10.1.2.3"}]
+CONNECTION_SQLITE_DIR=/srv/setudb/fixtures
+```
+
+- For `postgres` or `mysql`, enter the matching hostname and port. The API connects to the operator-supplied IPv4 address without resolving user input. Use a hostname covered by a trusted certificate. TLS defaults on. Plaintext requires both `"allowPlaintext":true` on that rule and disabling TLS in the console. Reserve this for isolated fixtures.
+- For SQLite, use a dedicated operator-controlled directory containing only trusted, existing databases. Keep metadata elsewhere. Mount fixtures read-only and prevent replacement by other users. Provide a basename ending in `.db`, `.sqlite` or `.sqlite3`. Paths, symlinks, hard links and the metadata database are rejected.
+
+## Use the console
+
+Select a workspace, open **Connections** and choose **Add connection**. Use a descriptive name without secrets. Enter structured fields or a URI such as `sqlite:example.db`, `postgresql://reader:password@db.example.org/sales` or `mysql://reader:password@mysql.example.org/sales`. Percent-encode special characters in credentials. URI query options and fragments are unsupported.
+
+Save, then select **Test** to run a fixed probe. **Sync schema** records the latest encrypted table, view, column and foreign key metadata. It does not sample table contents. Status reflects the last operation. Check the last success and sync timestamps for freshness. A failed sync leaves the previous snapshot in place.
+
+Editing can retain the existing source without displaying credentials. Saving resets status, timestamps and the snapshot. Disabling prevents further operations. Editing, toggling and deletion cancel active jobs in the API process. Deleting removes the configuration and snapshot from live metadata. Revoke database credentials separately and follow your backup retention policy.
+
+## Limits and verification
+
+The API allows 1–10 concurrent jobs per connection (default 2) and 16 across one process. Each job opens a fresh read-only session. Connection timeout is 500–30000 ms (default 5000) with a further two seconds for worker startup. Query timeout is 500–60000 ms (default 10000) for the probe and discovery together. Terminating a worker closes its socket. Server-side cancellation timing depends on the database. Configure server timeouts as well.
+
+The row limit applies to each catalog section (1–5000, default 500). Oversized sections and snapshots above 4 million serialized JavaScript string units fail instead of saving partial data. There is no arbitrary SQL endpoint.
+
+Run `SETU_INTEGRATION=1 pnpm test` with local Docker for MySQL 8.4 and PostgreSQL 17 fixtures. Without that flag, those two tests are skipped. Run `pnpm --filter @setudb/web test:e2e` with Playwright Chromium for the SQLite console flow. Network fixtures use plaintext on loopback. Certificate negotiation against live TLS servers remains unverified.

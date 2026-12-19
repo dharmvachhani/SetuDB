@@ -1,3 +1,4 @@
+import { manager } from './modules/connections/service.ts';
 import { setupHttp } from './modules/auth/setup-http.ts';
 import { sql } from 'drizzle-orm';
 import { readiness } from './lib/health.ts';
@@ -18,7 +19,8 @@ function start() {
   const setupHandler = setupHttp(metadata, authConfig.origin, process.env.BOOTSTRAP_TOKEN);
   const auth = createAuth(metadata, authConfig);
   const authHandler = authHttp(auth, authConfig.origin);
-  const workspaceHandler = workspaceHttp(metadata, auth, authConfig.origin);
+  const connections = manager(metadata, process.env, config.databasePath);
+  const workspaceHandler = workspaceHttp(metadata, auth, authConfig.origin, connections);
   let draining = false;
   const ready = readiness(() => {
     if (draining) throw new Error('draining');
@@ -43,6 +45,7 @@ function start() {
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     process.once(signal, () => {
       draining = true;
+      connections.close();
       server.close((error) => {
         metadata.close();
         process.exitCode = error ? 1 : 0;

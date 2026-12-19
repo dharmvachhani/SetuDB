@@ -1,0 +1,11 @@
+import Database from 'better-sqlite3';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+const dir = mkdtempSync(join(tmpdir(), 'setudb-playwright-'));
+process.env.CONNECTION_SQLITE_DIR = dir;
+process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+const db = new Database(join(dir, 'example.db'));
+db.exec('CREATE TABLE events(id INTEGER PRIMARY KEY)');
+db.close();
+await import('../src/index.ts');

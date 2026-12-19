@@ -1,7 +1,8 @@
 'use client';
+import Connections from './connections';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-type View = 'Overview' | 'Workspaces' | 'Settings';
+type View = 'Overview' | 'Workspaces' | 'Connections' | 'Settings';
 type Workspace = { id: string; name: string; role: string };
 export default function GatewayShell({ onSessionExpired }: { onSessionExpired: () => void }) {
   const [view, setView] = useState<View>('Overview');
@@ -89,7 +90,7 @@ export default function GatewayShell({ onSessionExpired }: { onSessionExpired: (
   function navigate(next: View) {
     setView(next);
     setOpen(false);
-    if (next === 'Workspaces') void loadWorkspaces();
+    if (next === 'Workspaces' || next === 'Connections') void loadWorkspaces();
   }
   function chooseTheme(value: string) {
     document.documentElement.dataset.theme = value;
@@ -108,7 +109,7 @@ export default function GatewayShell({ onSessionExpired }: { onSessionExpired: (
         </Link>
         <p className="sidebar-label">YOUR GATEWAY</p>
         <nav aria-label="Main navigation">
-          {(['Overview', 'Workspaces', 'Settings'] as View[]).map((item) => (
+          {(['Overview', 'Workspaces', 'Connections', 'Settings'] as View[]).map((item) => (
             <button
               key={item}
               aria-current={view === item ? 'page' : undefined}
@@ -170,11 +171,11 @@ export default function GatewayShell({ onSessionExpired }: { onSessionExpired: (
                 </button>
               </section>
               <section className="roadmap">
-                <h2>What comes next</h2>
+                <h2>Connect a database</h2>
                 <p>
-                  Database connections, schema discovery, governance and MCP tools are planned. No
-                  customer data is connected by this preview.
+                  Test read-only access and sync schema metadata for MySQL, PostgreSQL or SQLite.
                 </p>
+                <button onClick={() => navigate('Connections')}>Manage connections</button>
               </section>
             </>
           )}
@@ -199,6 +200,13 @@ export default function GatewayShell({ onSessionExpired }: { onSessionExpired: (
                 ))}
               </ul>
             </>
+          )}
+          {view === 'Connections' && (
+            <Connections
+              workspaces={workspaces.filter((w) => ['owner', 'admin'].includes(w.role))}
+              message={message}
+              expired={onSessionExpired}
+            />
           )}
           {view === 'Settings' && (
             <>
