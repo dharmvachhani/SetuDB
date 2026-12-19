@@ -97,6 +97,28 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
       relationships: [expect.objectContaining({ target_table: 'parent' })],
     });
     expect(JSON.stringify(snapshot)).not.toContain('never-copy-this');
+    const latest = () =>
+      vault(key).open(
+        one + ':' + c.id + ':catalog',
+        store.db.select().from(connections).get()!.catalog!,
+      ) as import('../src/modules/connections/snapshot.ts').Snapshot;
+    const firstId = latest().schemaId;
+    await api.run(c.id, 'sync');
+    expect(latest().schemaId).toBe(firstId);
+    const edit = new Database(path);
+    edit.exec(
+      'DROP INDEX by_owner; ALTER TABLE events ADD COLUMN note TEXT; DROP TABLE parent; CREATE TABLE audit(time INTEGER)',
+    );
+    edit.close();
+    await api.run(c.id, 'sync');
+    expect(latest().schemaId).not.toBe(firstId);
+    expect(latest().changes).toEqual(
+      expect.arrayContaining([
+        { name: ['main', 'events'], kind: 'table', change: 'modified' },
+        { name: ['main', 'events', 'note'], kind: 'column', change: 'added' },
+        { name: ['main', 'parent'], kind: 'table', change: 'removed' },
+      ]),
+    );
     const pending = api.run(c.id, 'test');
     api.toggle(c.id, { enabled: false });
     await expect(pending).rejects.toThrow();

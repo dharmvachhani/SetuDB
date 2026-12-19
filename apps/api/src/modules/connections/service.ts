@@ -6,6 +6,7 @@ import type { openMetadataDatabase } from '../../db/index.ts';
 import { requireWorkspace, WorkspaceError } from '../workspaces/service.ts';
 import { ConnectionPool, type Operation } from '../../adapters/database/contract.ts';
 import { normalize, stored, destinations } from './config.ts';
+import { nextSnapshot, type Snapshot } from './snapshot.ts';
 import { vault } from './vault.ts';
 
 type RecordRow = typeof table.$inferSelect;
@@ -34,6 +35,8 @@ export function manager(
       }
       const aad = (id: string) => workspaceId + ':' + id;
       const decode = (row: RecordRow) => stored.parse(box.open(aad(row.id), row.config));
+      const snapshot = (row: RecordRow) =>
+        row.catalog ? (box.open(aad(row.id) + ':catalog', row.catalog) as Snapshot) : null;
       const summary = (row: RecordRow) => {
         const { source, limits } = decode(row);
         return {
@@ -132,7 +135,11 @@ export function manager(
               status: 'connected',
               lastSuccess: now,
               ...(catalog
-                ? { catalog: box.seal(aad(id) + ':catalog', catalog), syncedAt: now }
+                ? {
+                    catalog: box.seal(aad(id) + ':catalog', nextSnapshot(snapshot(row), catalog)),
+                    syncedAt: now,
+                    revision: row.revision + 1,
+                  }
                 : {}),
             })
             .where(current)
