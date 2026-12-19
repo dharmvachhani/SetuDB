@@ -22,7 +22,14 @@ export type Target =
   | { engine: 'sqlite'; path: string };
 export type Operation = 'test' | 'sync';
 export type Row = Record<string, unknown>;
-export type Catalog = { tables: Row[]; columns: Row[]; relationships: Row[] };
+export type Catalog = {
+  database: string;
+  schemas: Row[];
+  tables: Row[];
+  columns: Row[];
+  relationships: Row[];
+  indexes: Row[];
+};
 export interface ReadSession {
   execute(sql: string): Promise<Row[]>;
   discover(): Promise<Catalog>;

@@ -17,7 +17,7 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
   const path = join(root, 'example.db');
   const fixture = new Database(path);
   fixture.exec(
-    "CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE events(owner INTEGER REFERENCES parent(id),title TEXT); INSERT INTO events VALUES(NULL,'never-copy-this')",
+    "CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE events(owner INTEGER REFERENCES parent(id),title TEXT UNIQUE); CREATE INDEX by_owner ON events(owner,title); INSERT INTO events VALUES(NULL,'never-copy-this')",
   );
   fixture.close();
   symlinkSync(path, join(root, 'alias.db'));
@@ -76,13 +76,26 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
     } finally {
       await session.close();
     }
+    const limited = await sqlite.open({ engine: 'sqlite', path }, limits.parse({ maxRows: 1 }));
+    try {
+      await expect(limited.discover()).rejects.toThrow('Catalog exceeds limit');
+    } finally {
+      await limited.close();
+    }
     const running = api.run(c.id, 'sync');
     await expect(api.run(c.id, 'test')).rejects.toThrow();
     const synced = await running;
     expect(synced.syncedAt).toBeTruthy();
     const record = store.db.select().from(connections).get()!;
     const snapshot = vault(key).open(one + ':' + c.id + ':catalog', record.catalog!);
-    expect(JSON.stringify(snapshot)).toContain('target_table');
+    expect(snapshot).toMatchObject({
+      database: 'main',
+      indexes: expect.arrayContaining([
+        expect.objectContaining({ index_name: 'by_owner', position: 2, column_name: 'title' }),
+        expect.objectContaining({ is_unique: 1, column_name: 'title' }),
+      ]),
+      relationships: [expect.objectContaining({ target_table: 'parent' })],
+    });
     expect(JSON.stringify(snapshot)).not.toContain('never-copy-this');
     const pending = api.run(c.id, 'test');
     api.toggle(c.id, { enabled: false });

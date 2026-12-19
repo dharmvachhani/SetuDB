@@ -72,7 +72,7 @@ it.runIf(process.env.SETU_INTEGRATION === '1').each(['mysql', 'postgres'] as con
         tls: false,
       };
       const setup =
-        'CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, parent_id INTEGER, FOREIGN KEY(parent_id) REFERENCES parent(id));';
+        'CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, parent_id INTEGER UNIQUE, FOREIGN KEY(parent_id) REFERENCES parent(id));';
       const result = await container.exec(
         isMysql
           ? ['mysql', '-utester', '-p' + password, 'fixture', '-e', setup]
@@ -85,6 +85,15 @@ it.runIf(process.env.SETU_INTEGRATION === '1').each(['mysql', 'postgres'] as con
       expect(catalog?.tables.map((t) => t.table_name)).toContain('child');
       expect(catalog?.columns.map((t) => t.column_name)).toContain('parent_id');
       expect(catalog?.relationships).toHaveLength(1);
+      expect(catalog?.indexes).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            table_name: 'child',
+            column_name: 'parent_id',
+            is_unique: isMysql ? 1 : true,
+          }),
+        ]),
+      );
       const db = await (isMysql ? mysql : postgres).open(target, opts);
       try {
         await expect(db.execute('INSERT INTO parent VALUES (1)')).rejects.toThrow();

@@ -31,3 +31,5 @@ The API allows 1–10 concurrent jobs per connection (default 2) and 16 across o
 The row limit applies to each catalog section (1–5000, default 500). Oversized sections and snapshots above 4 million serialized JavaScript string units fail instead of saving partial data. There is no arbitrary SQL endpoint.
 
 Run `SETU_INTEGRATION=1 pnpm test` with local Docker for MySQL 8.4 and PostgreSQL 17 fixtures. Without that flag, those two tests are skipped. Run `pnpm --filter @setudb/web test:e2e` with Playwright Chromium for the SQLite console flow. Network fixtures use plaintext on loopback. Certificate negotiation against live TLS servers remains unverified.
+
+Catalog synchronization includes the configured database, visible namespaces, tables, views, column types and nullability, primary keys, foreign keys and ordered index keys. PostgreSQL and MySQL include native comments. SQLite has no native comment catalog. Expression index positions can have a null column name. SQLite uses the logical database name main. Each catalog collection is bounded by the connection row limit. Raising it can increase memory and the size of the encrypted snapshot.
