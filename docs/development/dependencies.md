@@ -33,3 +33,7 @@ Read from installed manifests; not a full transitive license or vulnerability au
 | apps/api  | better-auth                 | 1.7.30            | MIT              |
 | apps/api  | pino                        | 10.4.0            | MIT              |
 | apps/web  | @playwright/test            | 1.66.1            | Apache-2.0       |
+| apps/api  | mysql2                      | 3.27.0            | MIT              |
+| apps/api  | pg                          | 8.23.1            | MIT              |
+| apps/api  | @types/pg                   | 8.23.1            | MIT              |
+| apps/api  | testcontainers              | 12.2.3            | MIT              |

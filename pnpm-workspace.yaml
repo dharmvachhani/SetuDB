@@ -2,7 +2,10 @@ packages:
   - apps/*
 allowBuilds:
   better-sqlite3: true
+  cpu-features: false
+  protobufjs: false
   sharp: false
+  ssh2: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
   - next@16.5.2
