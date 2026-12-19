@@ -22,3 +22,9 @@ secrets/
 *.p12
 *.pfx
 .envrc
+
+# Local planning records and contributor-agent instructions
+/project-management/
+/scripts/progress.mjs
+[Aa][Gg][Ee][Nn][Tt][Ss].md
+[Aa][Gg][Ee][Nn][Tt].md

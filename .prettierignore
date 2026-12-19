@@ -5,10 +5,12 @@ out
 coverage
 pnpm-lock.yaml
 apps/web/next-env.d.ts
-apps/web/AGENTS.md
+AGENTS.md
+**/AGENTS.md
+scripts/progress.mjs
 LICENSE
 docs/PRODUCT_REQUIREMENTS.md
-project-management/phases/**/REQUIREMENTS.md
+project-management/
 
 # Historical task records and requirements retain their original formatting.
 **/*.md

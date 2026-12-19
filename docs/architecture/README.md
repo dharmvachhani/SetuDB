@@ -14,4 +14,4 @@ flowchart TD
  API --> AI[Explicitly authorized AI adapters]
 ```
 
-The diagram describes the target. Currently only the frontend development page and backend liveness endpoint exist. Backend services never depend on Next.js. All credentials, persistence, protocol handlers and policy enforcement belong to apps/api. Next.js contains UI only. Production routing is planned through a same-origin reverse proxy. See ADR-003 for the stack amendment and the task tracker for incomplete features.
+The diagram describes the target. Backend services never depend on Next.js. All credentials, persistence, protocol handlers and policy enforcement belong to apps/api. Next.js contains UI only. Production routing is planned through a same-origin reverse proxy. See the [project overview](../../README.md) for available features.

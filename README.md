@@ -16,7 +16,7 @@ SetuDB is being built to connect your databases to AI clients through the Model 
 
 Self-host the gateway, choose your AI provider, and keep control of your data. The planned MCP and REST interfaces will work without an LLM API key or a local AI model.
 
-> **Development status** — The standalone Node.js/TypeScript API and Next.js console support owner setup, sign-in, workspaces and [database connection management](docs/development/connections.md) for MySQL, PostgreSQL and SQLite. The schema explorer shows catalog changes, and Context Studio lets workspace owners generate, edit and approve versioned business descriptions. Governance, MCP and AI features are planned. Use disposable data only. See [progress](project-management/PROGRESS.md) and [known blockers](project-management/BLOCKERS.md).
+> **Development status** — The standalone Node.js/TypeScript API and Next.js console support owner setup, sign-in, workspaces and [database connection management](docs/development/connections.md) for MySQL, PostgreSQL and SQLite. The schema explorer shows catalog changes, and Context Studio lets workspace owners generate, edit and approve versioned business descriptions. Governance, MCP and AI features are planned. Use disposable data only.
 
 ## What SetuDB is building
 
@@ -38,7 +38,7 @@ The planned workflow is:
 | Bring your own AI                              | Use approved cloud providers, compatible endpoints, or optional local inference.                  |
 | Audit and readiness                            | Review access decisions and assess configuration without retaining raw query results by default.  |
 
-The remaining capabilities are planned. Detailed requirements and acceptance gates are tracked in the [master plan](project-management/MASTER_PLAN.md).
+The remaining capabilities are planned. See the [product requirements](docs/PRODUCT_REQUIREMENTS.md) for the full scope.
 
 ## Architecture
 
@@ -66,7 +66,7 @@ This diagram describes the target architecture. The backend owns authentication,
 | Protocol and validation — planned | Official TypeScript MCP SDK, Zod, dialect-aware SQL AST parsing             |
 | Testing                           | Vitest, Playwright Chromium and Testcontainers                              |
 
-Read the [architecture guide](docs/architecture/README.md) and [backend/frontend separation decision](project-management/decisions/ADR-003.md).
+Read the [architecture guide](docs/architecture/README.md).
 
 ## Getting started
 
@@ -140,7 +140,6 @@ Run commands from the repository root:
 | `pnpm lint`      | Run ESLint in both apps, including backend promise checks. |
 | `pnpm typecheck` | Check TypeScript in both applications.                     |
 | `pnpm test`      | Run the current backend request-handler tests.             |
-| `pnpm progress`  | Recalculate project progress from task records.            |
 
 Build and run the backend independently:
 
@@ -158,8 +157,6 @@ apps/
   api/                  Node.js/TypeScript backend and tests
   web/                  Next.js frontend
 docs/                   Product requirements and architecture
-project-management/     Roadmap, tasks, decisions, and verification evidence
-scripts/                Project maintenance utilities
 ```
 
 ## Privacy and security direction
@@ -180,19 +177,17 @@ Work is organized into independently tracked tasks across these stages:
 - **AI and operations:** provider integrations, chat, optional local inference, audit history, and readiness reports.
 - **Release preparation:** adversarial testing, containers, installation guides, and release validation.
 
-Follow the [roadmap](project-management/ROADMAP.md), [task backlog](project-management/BACKLOG.md), and [calculated progress](project-management/PROGRESS.md). The [current task handoff](project-management/CURRENT_TASK.md) records the next engineering steps.
-
 ## Contributing
 
 Contributions to implementation, tests, documentation, and design are welcome.
 
-1. Read [AGENTS.md](AGENTS.md), the [master plan](project-management/MASTER_PLAN.md), and the relevant architecture decisions.
-2. Check the [backlog](project-management/BACKLOG.md) and [existing issues](https://github.com/dharmvachhani/SetuDB/issues) before starting. Discuss substantial changes in an issue.
+1. Read the [contributor guide](CONTRIBUTING.md) and [architecture guide](docs/architecture/README.md).
+2. Check [existing issues](https://github.com/dharmvachhani/SetuDB/issues) before starting. Discuss substantial changes in an issue.
 3. Keep each change focused and add tests for changed behavior where appropriate.
 4. Run `pnpm lint`, `pnpm typecheck`, and `pnpm test`. Report build failures and unverified checks accurately.
-5. Update relevant documentation and task evidence, then open a pull request describing the change and its validation.
+5. Update relevant documentation, then open a pull request describing the change and its validation.
 
-Use Conventional Commits and include the task ID when working on a tracked task. Never commit secrets, local databases, or downloaded models.
+Use Conventional Commits. Never commit secrets, local databases, or downloaded models.
 
 Documentation improvements and reproducible development-setup reports are useful starting points. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 

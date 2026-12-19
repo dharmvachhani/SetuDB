@@ -29,4 +29,3 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter @setudb/web exec playwright install --with-deps chromium
       - run: pnpm --filter @setudb/web test:e2e
-      - run: node scripts/progress.mjs && git diff --exit-code project-management/PROGRESS.md
