@@ -14,7 +14,7 @@ export async function connectionHttp(
     res.end(JSON.stringify(data));
   };
   const match =
-    /^\/api\/v1\/workspaces\/([a-f0-9-]{36})\/connections(?:\/([a-f0-9-]{36})(?:\/(test|sync))?)?$/.exec(
+    /^\/api\/v1\/workspaces\/([a-f0-9-]{36})\/connections(?:\/([a-f0-9-]{36})(?:\/(test|sync|schema))?)?$/.exec(
       req.url ?? '',
     );
   if (!match) return send(404, { error: 'not_found' });
@@ -24,7 +24,8 @@ export async function connectionHttp(
   try {
     const api = service.scope(actor, workspace);
     if (!id && req.method === 'GET') return send(200, api.list());
-    if (id && action && req.method === 'POST')
+    if (id && action === 'schema' && req.method === 'GET') return send(200, api.schema(id));
+    if (id && (action === 'test' || action === 'sync') && req.method === 'POST')
       return send(200, await api.run(id, action === 'test' ? 'test' : 'sync'));
     if (action) return send(405, { error: 'invalid_method' });
     if (id && req.method === 'DELETE') {

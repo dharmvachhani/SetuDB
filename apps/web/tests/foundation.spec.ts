@@ -36,6 +36,12 @@ test('real first-owner setup, login, workspace creation, logout and recovery', a
   await expect(page.getByRole('status')).toHaveText('Connection successful.');
   await page.getByRole('button', { name: 'Sync schema' }).click();
   await expect(page.getByRole('status')).toHaveText('Schema synchronized.');
+  await page.getByRole('button', { name: 'Explore schema' }).click();
+  await page.getByLabel('Search tables').fill('missing');
+  await expect(page.getByText('No matching tables.')).toBeVisible();
+  await page.getByLabel('Search tables').fill('events');
+  await page.getByText('main.events', { exact: true }).first().click();
+  await expect(page.getByRole('cell', { name: 'INTEGER', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByLabel('Connection name').fill('Updated');
   await page.getByRole('button', { name: 'Save connection' }).click();

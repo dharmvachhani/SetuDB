@@ -102,6 +102,8 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
         one + ':' + c.id + ':catalog',
         store.db.select().from(connections).get()!.catalog!,
       ) as import('../src/modules/connections/snapshot.ts').Snapshot;
+    expect(api.schema(c.id).tables).toHaveLength(2);
+    expect(() => service.scope('a', two).schema(c.id)).toThrow();
     const firstId = latest().schemaId;
     await api.run(c.id, 'sync');
     expect(latest().schemaId).toBe(firstId);
@@ -121,6 +123,7 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
     );
     const pending = api.run(c.id, 'test');
     api.toggle(c.id, { enabled: false });
+    expect(() => api.schema(c.id)).toThrow('disabled');
     await expect(pending).rejects.toThrow();
     await expect(api.run(c.id, 'test')).rejects.toThrow('disabled');
     api.toggle(c.id, { enabled: true });

@@ -52,6 +52,20 @@ export function manager(
         };
       };
       return {
+        schema(id: string) {
+          const row = get(id);
+          if (!row.enabled) throw new ConnectionError('disabled');
+          const value = snapshot(row);
+          if (!value?.schemaId) throw new ConnectionError('sync_required');
+          return {
+            ...value,
+            syncedAt: row.syncedAt,
+            columns: value.columns.map((col) => ({
+              ...col,
+              sensitiveHint: /email|phone|password|secret|token|ssn/i.test(String(col.column_name)),
+            })),
+          };
+        },
         list() {
           authorize();
           return store.db.select().from(table).where(workspace).all().map(summary);

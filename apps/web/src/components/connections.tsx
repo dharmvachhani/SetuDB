@@ -1,4 +1,5 @@
 'use client';
+import Explorer from './schema-explorer';
 import { useEffect, useState } from 'react';
 const defaults = { connectMs: 5000, queryMs: 10000, maxConnections: 2, maxRows: 500 };
 type Connection = {
@@ -264,6 +265,9 @@ function Manager({ base, expired }: { base: string; expired: () => void }) {
                 <br />
                 Schema sync — {c.syncedAt ? new Date(c.syncedAt).toLocaleString() : 'Never'}
               </p>
+              {c.enabled && c.syncedAt && (
+                <Explorer key={c.syncedAt} base={base + '/' + c.id} expired={expired} />
+              )}
               <fieldset disabled={busy} className="actions">
                 <button
                   disabled={!c.enabled}
