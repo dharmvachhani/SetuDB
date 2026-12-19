@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { connections as table } from '../../db/connection-schema.ts';
+import { studio } from './context.ts';
+import { connections as table, versions } from '../../db/connection-schema.ts';
 import type { openMetadataDatabase } from '../../db/index.ts';
 import { requireWorkspace, WorkspaceError } from '../workspaces/service.ts';
 import { ConnectionPool, type Operation } from '../../adapters/database/contract.ts';
@@ -52,6 +53,20 @@ export function manager(
         };
       };
       return {
+        context(id: string) {
+          const ownerStudio = () => {
+            if (authorize().role !== 'owner') throw new WorkspaceError(403);
+            const row = get(id);
+            if (!row.enabled) throw new ConnectionError('disabled');
+            const current = snapshot(row);
+            if (!current?.schemaId) throw new ConnectionError('sync_required');
+            return studio(store, box, workspaceId, id, current);
+          };
+          return {
+            read: (version?: number) => ownerStudio().read(version),
+            save: (input: unknown) => ownerStudio().save(input),
+          };
+        },
         schema(id: string) {
           const row = get(id);
           if (!row.enabled) throw new ConnectionError('disabled');
@@ -98,11 +113,14 @@ export function manager(
             syncedAt: null,
           };
           if (row) {
-            store.db
-              .update(table)
-              .set({ ...fields, revision: row.revision + 1 })
-              .where(where(id))
-              .run();
+            store.db.transaction((tx) => {
+              if (!partial.safeParse(input).success)
+                tx.delete(versions).where(eq(versions.connectionId, id)).run();
+              tx.update(table)
+                .set({ ...fields, revision: row.revision + 1 })
+                .where(where(id))
+                .run();
+            });
             pool.cancel(id);
           } else
             store.db

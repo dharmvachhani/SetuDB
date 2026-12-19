@@ -1,10 +1,11 @@
+import { eq } from 'drizzle-orm';
 import { expect, it } from 'vitest';
 import { mkdtempSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { openMetadataDatabase } from '../src/db/index.ts';
-import { connections } from '../src/db/connection-schema.ts';
+import { connections, versions } from '../src/db/connection-schema.ts';
 import { user, membership, settings } from '../src/db/schema.ts';
 import { createWorkspace } from '../src/modules/workspaces/service.ts';
 import { manager } from '../src/modules/connections/service.ts';
@@ -104,6 +105,20 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
       ) as import('../src/modules/connections/snapshot.ts').Snapshot;
     expect(api.schema(c.id).tables).toHaveLength(2);
     expect(() => service.scope('a', two).schema(c.id)).toThrow();
+    const studio = api.context(c.id);
+    const empty = studio.read();
+    const editContext = {
+      expectedVersion: 0,
+      schemaId: empty.schemaId,
+      status: 'approved',
+      document: { ...empty.document, 'Database purpose': 'private-purpose' },
+    };
+    expect(studio.save(editContext).status).toBe('approved');
+    expect(JSON.stringify(store.db.select().from(versions).all())).not.toContain('private-purpose');
+    expect(() => studio.save(editContext)).toThrow();
+    expect(() => studio.save({ ...editContext, document: { unknown: 'field' } })).toThrow();
+    store.db.update(membership).set({ role: 'admin' }).where(eq(membership.userId, 'b')).run();
+    expect(() => service.scope('b', one).context(c.id).read()).toThrow();
     const firstId = latest().schemaId;
     await api.run(c.id, 'sync');
     expect(latest().schemaId).toBe(firstId);
@@ -114,6 +129,8 @@ it('isolates connection state, excludes secrets, syncs metadata only and cancels
     edit.close();
     await api.run(c.id, 'sync');
     expect(latest().schemaId).not.toBe(firstId);
+    expect(studio.read(1).status).toBe('needs_review');
+    expect(() => studio.save({ ...editContext, expectedVersion: 1 })).toThrow();
     expect(latest().changes).toEqual(
       expect.arrayContaining([
         { name: ['main', 'events'], kind: 'table', change: 'modified' },

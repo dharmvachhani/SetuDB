@@ -39,7 +39,7 @@ it('persists metadata and applies migrations only once across reopen', () => {
     expect(
       second.db.get<{ count: number }>(sql`SELECT COUNT(*) AS count FROM __drizzle_migrations`)
         ?.count,
-    ).toBe(4);
+    ).toBe(5);
     expect(second.db.get<{ journal_mode: string }>(sql`PRAGMA journal_mode`)?.journal_mode).toBe(
       'wal',
     );

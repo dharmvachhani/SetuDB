@@ -42,6 +42,14 @@ test('real first-owner setup, login, workspace creation, logout and recovery', a
   await page.getByLabel('Search tables').fill('events');
   await page.getByText('main.events', { exact: true }).first().click();
   await expect(page.getByRole('cell', { name: 'INTEGER', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Context Studio' }).click();
+  await page.getByLabel('Business description', { exact: true }).fill('Operations reporting');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Version 1 · draft')).toBeVisible();
+  await page.getByRole('button', { name: 'Approve version' }).click();
+  await expect(page.getByText('Version 2 · approved')).toBeVisible();
+  await page.getByRole('button', { name: 'Previous version' }).click();
+  await expect(page.getByText('Version 1 · draft')).toBeVisible();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByLabel('Connection name').fill('Updated');
   await page.getByRole('button', { name: 'Save connection' }).click();

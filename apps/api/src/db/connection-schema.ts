@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { workspace } from './workspace-schema.ts';
 export const connections = sqliteTable('connections', {
   id: text('id').primaryKey(),
@@ -15,3 +15,17 @@ export const connections = sqliteTable('connections', {
   catalog: text('catalog'),
   revision: integer('revision').notNull().default(1),
 });
+
+export const versions = sqliteTable(
+  'context_versions',
+  {
+    connectionId: text('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    schemaId: text('schema_id').notNull(),
+    status: text('status', { enum: ['draft', 'approved'] }).notNull(),
+    document: text('document').notNull(),
+  },
+  (row) => [primaryKey({ columns: [row.connectionId, row.version] })],
+);

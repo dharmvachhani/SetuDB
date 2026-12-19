@@ -1,4 +1,5 @@
 'use client';
+import ContextStudio from './context-studio';
 import Explorer from './schema-explorer';
 import { useEffect, useState } from 'react';
 const defaults = { connectMs: 5000, queryMs: 10000, maxConnections: 2, maxRows: 500 };
@@ -13,7 +14,11 @@ type Connection = {
   limits: typeof defaults;
   tls: boolean | null;
 };
-type Props = { workspaces: { id: string; name: string }[]; message: string; expired: () => void };
+type Props = {
+  workspaces: { id: string; name: string; role: string }[];
+  message: string;
+  expired: () => void;
+};
 const fields = [
   ['connectMs', 'Connection timeout (ms)', 500, 30000],
   ['queryMs', 'Query timeout (ms)', 500, 60000],
@@ -37,11 +42,16 @@ export default function Connections({ workspaces, message, expired }: Props) {
           ))}
         </select>
       </label>
-      <Manager key={id} base={'/api/v1/workspaces/' + id + '/connections'} expired={expired} />
+      <Manager
+        owner={workspaces.find((w) => w.id === id)?.role === 'owner'}
+        key={id}
+        base={'/api/v1/workspaces/' + id + '/connections'}
+        expired={expired}
+      />
     </>
   );
 }
-function Manager({ base, expired }: { base: string; expired: () => void }) {
+function Manager({ base, expired, owner }: { owner: boolean; base: string; expired: () => void }) {
   const [rows, setRows] = useState<Connection[]>([]);
   const [notice, say] = useState('Loading connections…');
   const [busy, setBusy] = useState(true);
@@ -267,6 +277,13 @@ function Manager({ base, expired }: { base: string; expired: () => void }) {
               </p>
               {c.enabled && c.syncedAt && (
                 <Explorer key={c.syncedAt} base={base + '/' + c.id} expired={expired} />
+              )}
+              {owner && c.enabled && c.syncedAt && (
+                <ContextStudio
+                  key={'studio' + c.syncedAt}
+                  base={base + '/' + c.id}
+                  expired={expired}
+                />
               )}
               <fieldset disabled={busy} className="actions">
                 <button
